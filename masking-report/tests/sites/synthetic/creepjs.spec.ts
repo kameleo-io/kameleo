@@ -15,6 +15,10 @@ test("CreepJS", async ({ page }) => {
     await page.locator(`${successSelector}, ${failureSelector}`).first().waitFor();
     const successCount = await page.locator(successSelector).count();
     const failedItems = (await page.locator(`div:has(> ${failureSelector})`).allInnerTexts()).map((text) => text.trim());
+    const explanations = (await page.locator(".erratic").allInnerTexts()).map((text) => text.trim());
 
-    expect(failedItems.length === 0 && successCount > 0, `Issues:\n\t${failedItems.join("\n\t")}`).toBe(true);
+    expect(
+        failedItems.length === 0 && explanations.length === 0 && successCount > 0,
+        ["Issues:", ...failedItems, ...explanations].join("\n\t"),
+    ).toBe(true);
 });
