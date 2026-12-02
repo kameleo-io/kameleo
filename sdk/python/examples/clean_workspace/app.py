@@ -1,5 +1,6 @@
-from kameleo.local_api_client import KameleoLocalApiClient
 import os
+
+from kameleo.local_api_client import KameleoLocalApiClient
 
 # This is the port the Kameleo Engine is listening on. Default value is 5050, but can be overridden in appsettings.json file
 kameleo_port = os.getenv('KAMELEO_PORT', '5050')

@@ -61,8 +61,8 @@ foreach (var cookie in cookieList)
 // You can modify cookie or you can add new
 var newCookie = cookieList[0];
 newCookie.Value = "123";
-var cookiesArray = new List<CookieRequest> { new CookieRequest(newCookie) };
-await client.Cookie.AddCookiesAsync(profile.Id, cookiesArray);
+var modifiedCookies = new List<CookieRequest> { new CookieRequest(newCookie) };
+await client.Cookie.AddCookiesAsync(profile.Id, modifiedCookies);
 
 // You can delete all cookies of the profile
 await client.Cookie.DeleteCookiesAsync(profile.Id);

@@ -1,10 +1,11 @@
-from kameleo.local_api_client import KameleoLocalApiClient
-from kameleo.local_api_client.models import CreateProfileRequest
 import asyncio
-from pyppeteer import connect
+import os
 import random
 import string
-import os
+
+from kameleo.local_api_client import KameleoLocalApiClient
+from kameleo.local_api_client.models import CreateProfileRequest
+from pyppeteer import connect
 
 
 async def main():

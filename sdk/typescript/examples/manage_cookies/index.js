@@ -53,8 +53,8 @@ console.log("The cookies of the profile: ", cookieList);
 // You can modify cookie or you can add new
 const newCookie = cookieList[0];
 newCookie.value = "123";
-const cookiesArray = new Array(newCookie);
-await client.cookie.addCookies(profile.id, cookiesArray);
+const modifiedCookies = new Array(newCookie);
+await client.cookie.addCookies(profile.id, modifiedCookies);
 
 // You can delete all cookies of the profile
 await client.cookie.deleteCookies(profile.id);

@@ -1,8 +1,8 @@
+import os
+import time
+
 from kameleo.local_api_client import KameleoLocalApiClient
 from kameleo.local_api_client.models import CreateProfileRequest
-import time
-import os
-
 
 # This is the port the Kameleo Engine is listening on. Default value is 5050, but can be overridden in appsettings.json file
 kameleo_port = os.getenv('KAMELEO_PORT', '5050')
@@ -18,7 +18,7 @@ fingerprints = client.fingerprint.search_fingerprints(
 )
 
 # Find a fingerprint with the oldest available version of chrome
-fingerprint = sorted(fingerprints, key=lambda x: x.browser.major)[0]
+fingerprint = min(fingerprints, key=lambda x: x.browser.major)
 
 # Create a new profile with recommended settings
 # Choose one of the fingerprints
