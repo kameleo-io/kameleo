@@ -26,7 +26,7 @@
     "@google-cloud/local-auth": "^3.0.1",
     "@googleapis/sheets": "^18.1.1",
     "@octokit/rest": "^22.0.1",
-    "@playwright/test": "~1.62.1",
+    "@playwright/test": "~1.65.1",
     "@types/node": "~24.11.0",
     "eslint": "^10.14.0",
     "eslint-config-prettier": "^10.1.8",
