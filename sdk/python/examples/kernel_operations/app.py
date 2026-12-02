@@ -1,7 +1,7 @@
-from kameleo.local_api_client import KameleoLocalApiClient
-import time
 import os
+import time
 
+from kameleo.local_api_client import KameleoLocalApiClient
 
 # This is the port the Kameleo Engine is listening on. Default value is 5050, but can be overridden in appsettings.json file
 kameleo_port = os.getenv('KAMELEO_PORT', '5050')
@@ -16,7 +16,7 @@ print(f'New default profile has been created: [{profile.id}] {profile.name}')
 
 # Install the kernel that best suits the profile's fingerprint, downloading it if it's not already available locally
 kernel = client.profile.install_profile_kernel(profile.id)
-print(f'Kernel \'{kernel.browser}\' {kernel.version} for {kernel.platform} is installed')
+print(f"Kernel '{kernel.browser}' {kernel.version} for {kernel.platform} is installed")
 
 # Start the profile: since the kernel is already installed, the browser launches immediately
 client.profile.start_profile(profile.id)
@@ -33,7 +33,7 @@ print(f'Kernels available on the server: {len(kernels)}')
 
 # Remove the kernel that we have just installed for the profile from the local file system
 client.kernel.remove_kernel(kernel.id)
-print(f'Kernel \'{kernel.browser}\' {kernel.version} for {kernel.platform} is removed')
+print(f"Kernel '{kernel.browser}' {kernel.version} for {kernel.platform} is removed")
 
 # Start the profile again
 # Since the kernel has just been removed, the Engine has to download and install it implicitly before launching the browser,

@@ -1,8 +1,8 @@
+import os
+import time
+
 from kameleo.local_api_client import ApiException, KameleoLocalApiClient
 from kameleo.local_api_client.models import CreateProfileRequest, ProxyChoice, Server, TestProxyRequest
-import time
-import os
-
 
 # This is the port the Kameleo Engine is listening on. Default value is 5050, but can be overridden in appsettings.json file
 kameleo_port = os.getenv('KAMELEO_PORT', '5050')
@@ -34,7 +34,9 @@ try:
     proxy_test = client.general.test_proxy(TestProxyRequest(proxy=create_profile_request.proxy))
     print(f'Proxy test result: {proxy_test.result}')
     for step in proxy_test.steps:
-        print(f'  {"OK  " if step.successful else "FAIL"} {step.name}' + ('' if step.successful else f' ({step.comment})'))
+        print(
+            f'  {"OK  " if step.successful else "FAIL"} {step.name}' + ('' if step.successful else f' ({step.comment})')
+        )
 except ApiException:
     print('Proxy test failed, this proxy is not usable.')
 

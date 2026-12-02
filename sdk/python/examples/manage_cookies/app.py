@@ -1,9 +1,9 @@
-from kameleo.local_api_client import KameleoLocalApiClient
-from kameleo.local_api_client.models import CreateProfileRequest, CookieRequest
-from selenium import webdriver
-import time
 import os
+import time
 
+from kameleo.local_api_client import KameleoLocalApiClient
+from kameleo.local_api_client.models import CookieRequest, CreateProfileRequest
+from selenium import webdriver
 
 # This is the port the Kameleo Engine is listening on. Default value is 5050, but can be overridden in appsettings.json file
 kameleo_port = os.getenv('KAMELEO_PORT', '5050')
@@ -64,8 +64,8 @@ new_cookie = CookieRequest(
     same_site=cookie.same_site,
     expiration_date=cookie.expiration_date,
 )
-cookie_array = [new_cookie]
-client.cookie.add_cookies(profile.id, cookie_array)
+modified_cookies = [new_cookie]
+client.cookie.add_cookies(profile.id, modified_cookies)
 
 # You can delete all cookies of the profile
 client.cookie.delete_cookies(profile.id)

@@ -1,16 +1,16 @@
+import os
+import time
+
 from kameleo.local_api_client import KameleoLocalApiClient
 from kameleo.local_api_client.exceptions import ApiException
 from kameleo.local_api_client.models import (
     CreateProfileRequest,
+    ErrorCode,
+    ProfileLifetimeState,
     UpdateProfileRequest,
     WebglMetaChoice,
     WebglMetaSpoofingOptions,
-    ProfileLifetimeState,
-    ErrorCode,
 )
-import time
-import os
-
 
 # This is the port the Kameleo Engine is listening on. Default value is 5050, but can be overridden in appsettings.json file
 kameleo_port = os.getenv('KAMELEO_PORT', '5050')
@@ -101,7 +101,7 @@ try:
 except ApiException as ex:
     if ex.error_code == ErrorCode.PROFILE_NOT_FOUND:
         # Ignore: already deleted
-        print(f"Already deleted: {ex}")
+        print(f'Already deleted: {ex}')
     else:
-        print(f"Unexpected error: {ex}")
+        print(f'Unexpected error: {ex}')
         raise

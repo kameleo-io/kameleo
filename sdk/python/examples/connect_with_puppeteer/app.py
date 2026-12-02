@@ -1,9 +1,10 @@
+import asyncio
+import os
+import time
+
 from kameleo.local_api_client import KameleoLocalApiClient
 from kameleo.local_api_client.models import CreateProfileRequest
 from pyppeteer import connect
-import time
-import asyncio
-import os
 
 
 async def main():
