@@ -32,6 +32,9 @@ export const kameleo = {
 
 // Proxy
 export const proxy = {
+    get override(): string | undefined {
+        return envOptional("PROXY_OVERRIDE");
+    },
     get username(): string {
         return env("PROXY_USERNAME");
     },
