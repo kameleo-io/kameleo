@@ -1,6 +1,4 @@
-String emailOverride = null
 String[] kernelsOverride = []
-String artifactUrlOverrides = null
 
 def runCommand(String cmd) {
     isUnix() ? sh(cmd) : powershell(cmd)
@@ -13,10 +11,12 @@ pipeline {
         ARTIFACTORY_REPOSITORY = 'masking-report'
     }
     parameters {
-        string(name: 'emailOverride', defaultValue: env.REPORT_EMAIL_RECIPIENT_DEFAULT)
+        string(name: 'emailRecipient',
+               defaultValue: '',
+               description: 'Optional, uses Jenkins credential by default. Overridable with the REPORT_EMAIL_RECIPIENT environment variable.')
         string(name: 'testFilter', defaultValue: '')
         text(name: 'kernelsOverride', defaultValue: '')
-        text(name: 'artifactUrlOverrides', defaultValue: artifactUrlOverrides)
+        text(name: 'artifactUrlOverrides', defaultValue: '')
         booleanParam(name: 'testWindows', defaultValue: true, description: 'Test on Windows')
         booleanParam(name: 'testMacos', defaultValue: true, description: 'Test on macOS')
         booleanParam(name: 'testLinux', defaultValue: true, description: 'Test on Linux')
@@ -26,15 +26,9 @@ pipeline {
         stage('Parse parameters') {
             steps {
                 script {
-                    emailOverride = params.emailOverride?.trim() ?: emailOverride
-                    artifactUrlOverrides = params.artifactUrlOverrides?.trim() ?: artifactUrlOverrides
                     // parse any combination of comma / whitespace separated lists or JSON arrays
                     kernelsOverride = params.kernelsOverride.tokenize('"`\'[]{},; \n\r\t').findAll { it.length() >= 10 }
-
-                    echo "Report email recipient override: $emailOverride"
-                    echo "Test filter: ${params.testFilter ?: 'none'}"
                     echo "Kernels override:\n\t${kernelsOverride.join('\n\t')}"
-                    echo "Artifact url override: $artifactUrlOverrides"
                 }
             }
         }
@@ -77,7 +71,7 @@ pipeline {
                             ]) {
                                 script {
                                     env.KAM_PAT = env.KAM_PAT ?: env.KAM_PAT_DEFAULT
-                                    if (artifactUrlOverrides) env.ARTIFACT_URL_OVERRIDES = artifactUrlOverrides
+                                    if (params.artifactUrlOverrides?.trim()) env.ARTIFACT_URL_OVERRIDES = params.artifactUrlOverrides.trim()
                                     if (kernelsOverride) env.KAM_KERNELS_OVERRIDE = kernelsOverride.join(',')
                                     boolean hasChroma = kernelsOverride.any { kernel -> kernel.contains('chroma') }
                                     boolean hasJunglefox = kernelsOverride.any { kernel -> kernel.contains('junglefox') }
@@ -121,18 +115,19 @@ pipeline {
                 node('ubuntu') {
                     def gitVars = checkout scm
                     runCommand 'npm ci'
-                    withEnv(gitVars.collect { key, value -> "${key}=${value}" }) {
-                        withCredentials([
-                            string(credentialsId: 'nexus-artifactory-hostname', variable: 'ARTIFACTORY_HOSTNAME'),
-                            usernamePassword(credentialsId: 'nexus-artifactory', usernameVariable: 'ARTIFACTORY_USERNAME', passwordVariable: 'ARTIFACTORY_PASSWORD'),
-                            string(credentialsId: 'brevo-api-key', variable: 'BREVO_API_KEY'),
-                            string(credentialsId: 'ma-email-sender', variable: 'REPORT_EMAIL_SENDER'),
-                            string(credentialsId: 'ma-email-recipient', variable: 'REPORT_EMAIL_RECIPIENT_DEFAULT'),
-                        ]) {
-                            env.ARTIFACT_URL_OVERRIDES = artifactUrlOverrides ?: ''
-                            env.KAM_KERNELS_OVERRIDE = kernelsOverride.join(',')
-                            env.REPORT_EMAIL_RECIPIENT = emailOverride ?: env.REPORT_EMAIL_RECIPIENT_DEFAULT
+                    String recipientOverride = params.emailRecipient?.trim() ?: env.REPORT_EMAIL_RECIPIENT?.trim()
+                    withCredentials([
+                        string(credentialsId: 'nexus-artifactory-hostname', variable: 'ARTIFACTORY_HOSTNAME'),
+                        usernamePassword(credentialsId: 'nexus-artifactory', usernameVariable: 'ARTIFACTORY_USERNAME', passwordVariable: 'ARTIFACTORY_PASSWORD'),
+                        string(credentialsId: 'brevo-api-key', variable: 'BREVO_API_KEY'),
+                        string(credentialsId: 'ma-email-sender', variable: 'REPORT_EMAIL_SENDER'),
+                        string(credentialsId: 'ma-email-recipient', variable: 'REPORT_EMAIL_RECIPIENT'),
+                    ]) {
+                        env.ARTIFACT_URL_OVERRIDES = params.artifactUrlOverrides?.trim() ?: ''
+                        env.KAM_KERNELS_OVERRIDE = kernelsOverride.join(',')
 
+                        withEnv(gitVars.collect { key, value -> "${key}=${value}" } +
+                            ["REPORT_EMAIL_RECIPIENT=${recipientOverride ?: env.REPORT_EMAIL_RECIPIENT}"]) {
                             runCommand 'node build/sendEmail.ts'
                         }
                     }
