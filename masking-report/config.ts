@@ -32,14 +32,17 @@ export const kameleo = {
 
 // Proxy
 export const proxy = {
-    get override(): string | undefined {
-        return envOptional("PROXY_OVERRIDE");
-    },
     get username(): string {
         return env("PROXY_USERNAME");
     },
     get password(): string {
         return env("PROXY_PASSWORD");
+    },
+    get string(): string | undefined {
+        return envOptional("PROXY");
+    },
+    get stringJunglefox(): string | undefined {
+        return envOptional("PROXY_JUNGLEFOX");
     },
 };
 

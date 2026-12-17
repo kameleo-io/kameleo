@@ -4,55 +4,13 @@ import {
     JunglefoxHelper,
     KameleoLocalApiClient,
     type ProfileResponse,
-    type ProxyChoice,
 } from "@kameleo/local-api-client";
 import { type BrowserContext, type BrowserContextOptions, test as base } from "@playwright/test";
 import assert from "assert";
-import { randomInt } from "crypto";
 
-import { kameleo, proxy } from "../config.ts";
+import { kameleo } from "../config.ts";
 import { generateVideoName } from "./common.ts";
-
-function getProxyOverride(): ProxyChoice | undefined {
-    if (!proxy.override) {
-        return undefined;
-    } else if (proxy.override === "none") {
-        return { value: "none" };
-    }
-
-    const url = new URL(proxy.override);
-    assert.ok(["http:", "https:", "socks5:", "socks5h:"].includes(url.protocol), `Unsupported PROXY_OVERRIDE protocol: ${url.protocol}`);
-    const isSocks = url.protocol.startsWith("socks5");
-    return {
-        value: isSocks ? "socks5" : "http",
-        extra: {
-            host: url.hostname,
-            port: Number(url.port || (isSocks ? 1080 : url.protocol === "https:" ? 443 : 80)),
-            id: url.username ? decodeURIComponent(url.username) : undefined,
-            secret: url.password ? decodeURIComponent(url.password) : undefined,
-        },
-    };
-}
-
-function getProxy(type: "http" | "socks5" = "http"): ProxyChoice {
-    const override = getProxyOverride();
-    if (override) {
-        console.log("using PROXY_OVERRIDE");
-        return override;
-    }
-
-    const sessionId = Array.from({ length: 6 }, () => "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"[randomInt(0, 36)]).join("");
-    console.log(`using proxy with session id ${sessionId}`);
-    return {
-        value: type,
-        extra: {
-            host: "network.joinmassive.com",
-            port: type === "http" ? 65534 : 65533,
-            id: `${proxy.username}-sessionmode-norotate-session-${sessionId}`,
-            secret: proxy.password,
-        },
-    };
-}
+import { getProxy } from "./proxyUtils.ts";
 
 export interface ConfiguredContextOptions {
     useKameleo?: boolean;
@@ -92,7 +50,7 @@ export const testWithConfiguredContext = base.extend<ConfiguredContextOptions>({
 
             profile = await kameleoClient.profile.createProfile({
                 fingerprintId: fingerprintId,
-                proxy: getProxy(),
+                proxy: getProxy(browserProduct),
                 ...profileOptions,
             });
 
